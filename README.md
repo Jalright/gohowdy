@@ -62,11 +62,6 @@ GOHOWDY_DEV=1 ./build/gohowdy test
 
 ## Arch Linux 安装
 
-### AUR（推荐）
-
-```bash
-yay -S gohowdy
-```
 
 ### 手动安装
 
