@@ -1,0 +1,17 @@
+build/
+internal/embed/pigo/
+internal/embed/models/
+data/models/
+.pc-bin/
+
+*.so
+*.h
+
+config/config.ini
+config/models/
+
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

@@ -1,0 +1,72 @@
+# Maintainer: GoHowdy Maintainer
+# Contributor: jalright
+
+pkgname=gohowdy
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="Linux face authentication system - pure Go reimplementation of Howdy"
+arch=('x86_64' 'aarch64')
+url="https://github.com/jalright/gohowdy"
+license=('MIT')
+depends=(
+  'opencv'
+  'glibc'
+  'pam'
+)
+makedepends=('go')
+options=('!strip')
+source=(
+  "$pkgname-$pkgver.tar.gz::https://github.com/jalright/gohowdy/archive/v$pkgver.tar.gz"
+)
+md5sums=('SKIP')
+
+build() {
+  cd "$srcdir/$pkgname-$pkgver"
+
+  # Download OpenFace model
+  mkdir -p data/models
+  wget -qO data/models/nn4.small2.v1.t7 \
+    "https://storage.cmusatyalab.org/openface-models/nn4.small2.v1.t7"
+
+  # Build with embedded model
+  export CGO_ENABLED=1
+  make all
+}
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver"
+
+  # Binaries
+  install -d "$pkgdir/usr/bin"
+  install -m 755 build/gohowdy "$pkgdir/usr/bin/gohowdy"
+
+  install -d "$pkgdir/usr/lib/gohowdy"
+  install -m 755 build/gohowdy-auth "$pkgdir/usr/lib/gohowdy/gohowdy-auth"
+
+  # PAM module (Arch uses /usr/lib/security)
+  install -d "$pkgdir/usr/lib/security"
+  install -m 644 build/pam_gohowdy.so "$pkgdir/usr/lib/security/pam_gohowdy.so"
+
+  # Model file (system path fallback)
+  install -d "$pkgdir/usr/share/gohowdy"
+  install -m 644 data/models/nn4.small2.v1.t7 \
+    "$pkgdir/usr/share/gohowdy/nn4.small2.v1.t7"
+
+  # Config directories
+  install -d "$pkgdir/etc/gohowdy/models"
+  install -d "$pkgdir/var/log/gohowdy"
+
+  # Logrotate config
+  install -d "$pkgdir/etc/logrotate.d"
+  cat > "$pkgdir/etc/logrotate.d/gohowdy" << LOGEOF
+/var/log/gohowdy/*.log {
+  weekly
+  rotate 4
+  compress
+  missingok
+  notifempty
+}
+LOGEOF
+}
+
+# vim:set ts=2 sw=2 et:

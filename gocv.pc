@@ -1,0 +1,15 @@
+prefix=/usr
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include/opencv4
+
+Name: gocv
+Description: OpenCV for GoCV (minimal modules)
+Version: 4.13.0
+Libs: -L${libdir} \
+  -lopencv_core -lopencv_imgproc -lopencv_imgcodecs \
+  -lopencv_highgui -lopencv_videoio -lopencv_video \
+  -lopencv_dnn -lopencv_photo -lopencv_features2d \
+  -lopencv_calib3d -lopencv_flann -lopencv_objdetect \
+  -lopencv_ml -lopencv_gapi
+Cflags: -I${includedir}
