@@ -46,7 +46,7 @@ make all
 sudo GOHOWDY_DEV=1 ./build/gohowdy add $USER
 
 # 4. 测试摄像头
-GOHOWDY_DEV=1 GOHOWDY_LOG_DIR=/tmp/gohowdy-test/log ./build/gohowdy snap
+GOHOWDY_DEV=1 ./build/gohowdy snap
 
 # 5. 测试认证
 GOHOWDY_DEV=1 ./build/gohowdy test
@@ -64,6 +64,11 @@ GOHOWDY_DEV=1 ./build/gohowdy test
 
 ## Arch Linux 安装
 
+### AUR（推荐）
+
+```bash
+yay -S gohowdy
+```
 
 ### 手动安装
 
@@ -188,7 +193,7 @@ rotate = 0
 |------|----------|------|
 | `gohowdy` | `/usr/bin/gohowdy` | CLI 管理工具 |
 | `gohowdy-auth` | `/usr/lib/gohowdy/gohowdy-auth` | 认证守护进程 |
-| `pam_gohowdy.so` | `/lib/security/pam_gohowdy.so` | PAM 模块 |
+| `pam_gohowdy.so` | `/lib/security/pam_gohowdy.so` （Arch: `/usr/lib/security/`） | PAM 模块 |
 | `nn4.small2.v1.t7` | `/usr/share/gohowdy/` | OpenFace 模型（可选外部文件） |
 
 运行时依赖路径（可被环境变量覆盖）：
@@ -232,7 +237,7 @@ make all              # 拷贝到 internal/embed/ 后编译
 │   └── pam-gohowdy/      PAM 模块 (c-shared)
 ├── internal/
 │   ├── camera/           摄像头捕获 (V4L2)
-│   ├── cli/              CLI 子命令 (9个)
+│   ├── cli/              CLI 子命令 (10个)
 │   ├── compare/          核心比对引擎
 │   ├── config/           INI 配置解析
 │   ├── embed/            嵌入的模型数据
