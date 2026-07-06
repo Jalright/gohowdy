@@ -2,6 +2,8 @@
 
 Linux 人脸认证系统，[原始 Howdy](https://github.com/boltgolt/howdy) 的纯 Go 重构。与 Howdy 完全隔离，可共存。使用 **Pigo**（纯 Go）做人脸检测，**OpenCV DNN**（GoCV）做人脸编码，OpenFace 模型做 128-d 特征比对。
 
+> 本软件使用 [OpenCode](https://opencode.ai) 进行辅助开发重构。
+
 ## 架构
 
 ```
@@ -122,24 +124,26 @@ sudo make uninstall
 ## CLI 命令
 
 ```
-gohowdy -U USER [options] command
+gohowdy [-U USER] [--plain] [-y] <command> [args]
 
 命令：
-  add       添加人脸模型
-  list      列出已知模型
-  remove    移除指定模型
-  clear     清空所有模型
-  config    编辑配置文件
-  disable   启用/禁用 GoHowdy (0/1)
-  set       修改配置项
-  snap      拍摄快照
-  test      摄像头测试 GUI
-  version   版本信息
+  add [label]    添加人脸模型 — 捕获摄像头画面并提取人脸特征保存
+  list           列出已知模型 — 显示当前用户的所有人脸模型 ID 和标签
+  remove <id>    移除指定模型 — 按 ID 删除单个人脸模型
+  clear          清空所有模型 — 删除当前用户的所有人脸数据
+  config         编辑配置文件 — 用默认编辑器打开 /etc/gohowdy/config.ini
+  disable <0|1>  启用/禁用 GoHowdy — 临时开关人脸认证
+  set <key> <val> 修改配置项 — 无需手动编辑配置文件
+  snap           拍摄快照 — 从摄像头抓图并叠加调试信息
+  test           测试摄像头 — 显示实时视频预览及人脸检测框
+  update         更新模型 — 将嵌入的 OpenFace 模型解压到 /usr/share/gohowdy/
+  version        版本信息
 
 选项：
-  -U, --user    指定用户
-  -y            跳过确认
-  --plain       机器可读输出
+  -U, --user    指定目标用户（默认 $SUDO_USER）
+  -y            跳过所有确认提示
+  --plain       机器可读输出（无颜色/图标）
+  -h, --help    显示帮助信息
 ```
 
 ## 配置
@@ -265,3 +269,4 @@ make all              # 拷贝到 internal/embed/ 后编译
 - [Pigo](https://github.com/esimov/pigo) — 纯 Go 人脸检测
 - [GoCV](https://gocv.io/) — Go 版 OpenCV 绑定
 - [OpenFace](https://cmusatyalab.github.io/openface/) — 人脸识别模型
+- [OpenCode](https://opencode.ai) — AI 辅助开发重构
