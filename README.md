@@ -25,13 +25,34 @@ PAM (pam_sm_authenticate) → exec gohowdy-auth <user>
 - Linux（需 PAM 开发头文件）
 - 摄像头
 
-### OpenCV 安装（Arch Linux）
+### OpenCV 安装
+
+**Arch Linux**：官方仓库已升级到 OpenCV 5，需从 AUR 安装 OpenCV 4：
 
 ```bash
-sudo pacman -S opencv opencv-samples
+yay -S opencv4
 ```
 
-> **注意**：若 `pkg-config --libs opencv4` 包含 `-lopencv_viz`，Makefile 已自动处理。
+或手动编译（仅必需模块，更快）：
+
+```bash
+# 提取源码
+tar xzf opencv-4.13.0.tar.gz
+cd opencv-4.13.0
+cmake -B build -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INSTALL_PREFIX=/usr \
+  -DBUILD_LIST=core,imgproc,imgcodecs,highgui,videoio,video,dnn,photo,features2d,calib3d,flann,objdetect,ml,gapi \
+  -DBUILD_EXAMPLES=OFF -DBUILD_TESTS=OFF -DBUILD_JAVA=OFF \
+  -DBUILD_opencv_python3=OFF -DWITH_QT=OFF -DWITH_OPENCL=OFF \
+  -DWITH_VULKAN=OFF -DWITH_TBB=OFF -DWITH_FFMPEG=OFF \
+  -DOPENCV_GENERATE_PKGCONFIG=ON
+cmake --build build
+sudo cmake --install build --prefix /usr
+sudo ldconfig
+```
+
+> **注意**：若 `pkg-config --libs opencv4` 包含 `-lopencv_viz`，Makefile 已通过 pkg-config 包装脚本自动过滤。
 
 ## 快速开始（不安装到系统）
 
@@ -241,20 +262,25 @@ make all              # 拷贝到 internal/embed/ 后编译
 │   ├── paths/            路径解析
 │   ├── rubberstamp/      活体检测
 │   └── snapshot/         快照生成
+├── build/                构建产物
 ├── data/                 源数据文件
 ├── config/               测试配置
 ├── scripts/              安装脚本
 │   ├── PKGBUILD          Arch Linux 打包
 │   ├── arch-install.sh   手动安装脚本
 │   └── arch-uninstall.sh 手动卸载脚本
+├── .pc/                  自定义 pkg-config 文件
+├── .pc-bin/              pkg-config 包装脚本
+├── gocv.pc               GoCV pkg-config 配置
 ├── Makefile              构建与安装
-├── test.sh               测试环境脚本
-└── .pc-bin/              pkg-config 包装脚本
+└── test.sh               测试环境脚本
 ```
 
 ## 链接问题
 
-若系统 OpenCV 含 `libopencv_viz`（依赖 VTK），通过 `PKG_CONFIG` 包装脚本在编译时自动过滤。
+- **OpenCV viz**：若系统 OpenCV 含 `libopencv_viz`（依赖 VTK），通过 `PKG_CONFIG` 包装脚本在编译时自动过滤。
+- **OpenCV 版本**：Arch Linux 官方仓库已升级到 OpenCV 5，其 API 与 gocv v0.43.0 不兼容。需安装 OpenCV 4.x（见上文安装说明）。
+- **库名变更**：OpenCV 5 中部分模块改名（`calib3d`→`calib`，`features2d`→`features`），使用 OpenCV 5 需同步更新 `.pc/opencv4.pc` 和 `gocv.pc`。
 
 ## 已知限制
 
